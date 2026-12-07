@@ -1,84 +1,57 @@
 import java.io.*;
-import java.nio.Buffer;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.StringTokenizer;
+import java.util.*;
 
-public class Main{
-
-    static class Data{
-        int x;
-        int y;
-
-        public Data(int x, int y) {
-            this.x = x;
-            this.y = y;
-        }
-    }
-
-    static BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(System.out));
-    static StringBuilder sb = new StringBuilder();
-
-    static int n, m, ans = 987654321;
+public class Main {
+    static int n, m;
     static int[][] a;
+    static ArrayList<int[]> adj_h = new ArrayList<>();
+    static ArrayList<int[]> adj_c = new ArrayList<>();
     static int[] ret;
-    static ArrayList<Data> home = new ArrayList<>();
-    static ArrayList<Data> chicken = new ArrayList<>();
+    static int ans = Integer.MAX_VALUE;
+
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
-
         n = Integer.parseInt(st.nextToken());
         m = Integer.parseInt(st.nextToken());
-
         a = new int[n][n];
-        Data[] chi = new Data[m];
-
-        for(int i = 0; i < n; i++){
+        ret = new int[m];
+        for (int i = 0; i < n; i++) {
             st = new StringTokenizer(br.readLine());
-            for(int j = 0; j < n; j++){
+            for (int j = 0; j < n; j++) {
                 a[i][j] = Integer.parseInt(st.nextToken());
-
-                if(a[i][j] == 1)home.add(new Data(i, j)); // 집
-                else if(a[i][j] == 2)chicken.add(new Data(i, j)); // 치킨집
+                if (a[i][j] == 1) adj_h.add(new int[]{i, j});
+                else if (a[i][j] == 2) adj_c.add(new int[]{i, j});
             }
         }
-
-        combi(0, 0, chi);
-
-        sb.append(ans);
-
-        bw.write(ans + "");
-        bw.flush();
-        bw.close();
+        combi(0, 0);
+        System.out.println(ans);
     }
 
-    static int dist(int x1, int y1, int x2, int y2){
-        return Math.abs(x1 - x2) + Math.abs(y1 - y2);
-    }
-
-    static int go(Data[] chi){
-        int ret = 0;
-        for(int i = 0; i < home.size(); i++){
-            int mi = 987654321;
-            for(int j = 0; j < chi.length; j++){
-                mi = Math.min(mi, dist(home.get(i).x, home.get(i).y, chi[j].x, chi[j].y));
-            }
-            ret += mi;
-        }
-
-        return ret;
-    }
-
-    static void combi(int start, int idx, Data[] chi){
-        if(idx == m){
-            ans = Math.min(ans, go(chi));
+    static void combi(int depth, int start) {
+        if (depth == m) {
+            // logic
+            go();
             return;
         }
-
-        for(int i = start; i < chicken.size(); i++){
-            chi[idx] = chicken.get(i);
-            combi(i + 1, idx + 1, chi);
+        for (int i = start; i < adj_c.size(); i++) {
+            ret[depth] = i;
+            combi(depth + 1, i + 1);
         }
+    }
+
+    static void go() {
+        int sum = 0;
+        for (int i = 0; i < adj_h.size(); i++) {
+            int tmp = Integer.MAX_VALUE;
+            for (int j = 0; j < ret.length; j++) {
+                int[] start = adj_h.get(i);
+                int[] end = adj_c.get(ret[j]);
+                int len = Math.abs(start[0] - end[0]) + Math.abs(start[1] - end[1]);
+                tmp = Math.min(tmp, len);
+            }
+            sum += tmp;
+        }
+        ans = Math.min(ans, sum);
     }
 }
