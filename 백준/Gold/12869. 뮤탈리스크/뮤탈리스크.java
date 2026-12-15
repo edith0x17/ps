@@ -2,60 +2,56 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    static final int[][] attacks = new int[][]{
+    static int[][] attacks = {
             {9, 3, 1},
             {9, 1, 3},
-            {3, 1, 9},
             {3, 9, 1},
-            {1, 3, 9},
-            {1, 9, 3}
+            {3, 1, 9},
+            {1, 9, 3},
+            {1, 3, 9}
     };
+
     static int n;
     static int[] a = new int[3];
-    static int[][][] visited = new int[64][64][64];
+    static int ans;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        StringTokenizer st;
-        n = Integer.parseInt(br.readLine());
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        n = Integer.parseInt(st.nextToken());
         st = new StringTokenizer(br.readLine());
         for (int i = 0; i < n; i++) {
             a[i] = Integer.parseInt(st.nextToken());
         }
-        bfs(a[0], a[1], a[2]);
-        System.out.println(visited[0][0][0] - 1);
+        go();
+        System.out.println(ans);
     }
 
-    static void bfs(int a, int b, int c) {
-        Queue<Data> q = new ArrayDeque<>();
-        
-        visited[a][b][c] = 1;
-        q.offer(new Data(a, b, c));
+    static void go() {
+        int[][][] visited = new int[61][61][61];
+        Queue<int[]> q = new ArrayDeque<>();
+
+        visited[a[0]][a[1]][a[2]] = 1;
+        q.offer(new int[]{a[0], a[1], a[2]});
         while (!q.isEmpty()) {
-            Data data = q.poll();
-
-            if (visited[0][0][0] != 0) break; // 장애물
-
-            for (int i = 0; i < 6; i++) {
-                int na = Math.max(0, data.x - attacks[i][0]);
-                int nb = Math.max(0, data.y - attacks[i][1]);
-                int nc = Math.max(0, data.z - attacks[i][2]);
-
-                if (visited[na][nb][nc] != 0) continue; // 장애물
-                
-                visited[na][nb][nc] = visited[data.x][data.y][data.z] + 1;
-                q.offer(new Data(na, nb, nc));
+            int[] cur = q.poll();
+            int x = cur[0];
+            int y = cur[1];
+            int z = cur[2];
+            if (x == 0 && y == 0 && z == 0) {
+                ans = visited[x][y][z] - 1;
+                return;
             }
-        }
-    }
+            for (int i = 0; i < attacks.length; i++) {
+                int nx = Math.max(0, x - attacks[i][0]);
+                int ny = Math.max(0, y - attacks[i][1]);
+                int nz = Math.max(0, z - attacks[i][2]);
 
-    static class Data {
-        int x, y, z;
-
-        public Data(int x, int y, int z) {
-            this.x = x;
-            this.y = y;
-            this.z = z;
+                if (visited[nx][ny][nz] != 0) continue;
+                
+                visited[nx][ny][nz] = visited[x][y][z] + 1;
+                q.offer(new int[]{nx, ny, nz});
+            }
         }
     }
 }
