@@ -2,41 +2,55 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    static int MAX = 200_000;
     static int n, k;
-    static int[] visited = new int[MAX + 1];
-    static int[] prev = new int[MAX + 1];
-    static Queue<Integer> q = new ArrayDeque<>();
+    static int[] visited = new int[200_004];
+    static int[] cnt = new int[200_004];
+    static int[] parent = new int[200_004];
+
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
         n = Integer.parseInt(st.nextToken());
         k = Integer.parseInt(st.nextToken());
+        System.out.println(bfs());
+        ArrayList<Integer> list = new ArrayList<>();
+        int cur = k;
+        while (cur != n) {
+            list.add(cur);
+            cur = parent[cur];
+        }
+        list.add(n);
+        Collections.reverse(list);
+        for (int x : list) {
+            System.out.print(x + " ");
+        }
+    }
+
+    static int bfs() {
+        Queue<Integer> q = new ArrayDeque<>();
+
         visited[n] = 1;
+        cnt[n] = 1;
         q.offer(n);
         while (!q.isEmpty()) {
-            int now = q.poll();
-
-            if (now == k) break;
-
-            for (int next : new int[]{now - 1, now + 1, now * 2}) {
-                if (next < 0 || next > MAX) continue;
-                if (visited[next] != 0) continue;
-                visited[next] = visited[now] + 1;
-                prev[next] = now;
-                q.offer(next);
+            int here = q.poll();
+            if (here == k) {
+                return visited[k] - 1;
+            }
+            int[] a = new int[]{here - 1, here + 1, here * 2};
+            for (int i = 0; i < 3; i++) {
+                int there = a[i];
+                if (there < 0 || there > 200_000) continue;
+                if (visited[there] == 0) {
+                    visited[there] = visited[here] + 1;
+                    cnt[there] = cnt[here];
+                    parent[there] = here;
+                    q.offer(there);
+                } else if (visited[there] == visited[here] + 1) {
+                    cnt[there] += cnt[here];
+                }
             }
         }
-
-        System.out.println(visited[k] - 1);
-
-        Stack<Integer> stack = new Stack<>();
-        for (int i = k; i != n; i = prev[i]) {
-            stack.push(i);
-        }
-        stack.push(n);
-        while (!stack.isEmpty()) {
-            System.out.print(stack.pop() + " ");
-        }
+        return -1;
     }
 }
